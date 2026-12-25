@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Happy New Year 2027 – Live Planetary Celebration</title>
+<meta name="description" content="Scroll through a luminous cosmic journey to celebrate Happy New Year 2027. Always keep growing, keep flowing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;height:100dvh;background:#000;color:#fff;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+  #gl,#fx{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #fx{pointer-events:none;mix-blend-mode:screen}
+
+  /* Cinematic New Year 2027 Hero */
+  .hero{position:fixed;left:0;right:0;top:max(clamp(16px,3.8vh,38px),env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px;pointer-events:none;z-index:2;animation:heroIn 1.4s cubic-bezier(.22,1,.36,1) both}
+  .hero-kicker{font-size:clamp(11px,1.35vh,14px);font-weight:500;letter-spacing:.42em;text-transform:uppercase;color:rgba(255,244,214,.86);text-shadow:0 0 18px rgba(255,204,102,.35)}
+  .hero-year{margin-top:clamp(2px,.5vh,6px);font-family:Cinzel,Inter,serif;font-weight:700;font-size:clamp(34px,6.2vh,64px);line-height:1;letter-spacing:.12em;background:linear-gradient(180deg,#fffdf5 0%,#ffe39b 48%,#f6b94e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,198,88,.55)) drop-shadow(0 0 42px rgba(255,170,50,.28));animation:yearGlow 4.5s ease-in-out infinite}
+
+  /* Lower UI preserving original layout & timeline */
+  .ui{position:fixed;left:0;right:0;top:63.2%;display:grid;justify-items:center;padding:0 20px env(safe-area-inset-bottom);pointer-events:none;z-index:2}
+
+  .cap{position:relative;display:grid;align-items:start;width:min(560px,100%);min-height:58px}
+  .line{grid-area:1/1;position:relative;text-align:center;transition:opacity .24s ease,filter .24s ease}
+  .line.off{opacity:0;filter:blur(5px)}
+  .line h1{font-weight:600;font-size:clamp(16px,2.05vh,21px);letter-spacing:-.012em;line-height:1.25;color:#fff;text-shadow:0 0 20px rgba(255,215,130,.22)}
+  .line p{margin-top:6px;font-size:clamp(12.5px,1.55vh,15px);line-height:1.35;color:rgba(255,255,255,.55)}
+  .line p b{font-weight:500;color:#ffe6a8;margin-right:7px}
+
+  #track{position:relative;width:min(47vh,84vw);height:64px;margin-top:clamp(14px,3.2vh,30px);pointer-events:auto;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+  #track::before{content:"";position:absolute;inset:-8px -30px}
+  #ticks{position:absolute;left:0;right:0;top:0;height:44px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+  #ticks i{display:block;width:1.5px;height:44px;background:linear-gradient(180deg,#ffe8ad 0%,#fff 65%);transform-origin:50% 100%;will-change:transform}
+  .ends{position:absolute;left:0;right:0;top:54px;display:flex;justify-content:space-between;font-size:12.5px;color:rgba(255,255,255,.42);pointer-events:none}
+  .ends span.on{color:#ffe6a8;font-weight:500}
+
+  @keyframes heroIn{from{opacity:0;transform:translateY(-10px);filter:blur(6px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+  @keyframes yearGlow{0%,100%{filter:drop-shadow(0 0 18px rgba(255,198,88,.52)) drop-shadow(0 0 42px rgba(255,170,50,.24))}50%{filter:drop-shadow(0 0 26px rgba(255,212,112,.78)) drop-shadow(0 0 58px rgba(255,180,60,.4))}}
+
+  @media (prefers-reduced-motion:reduce){
+    .hero,.hero-year{animation:none;opacity:1;filter:none}
+  }
+  @media (max-width:600px){
+    .ui{top:58%}
+    .cap{min-height:76px}
+    #track{width:min(47vh,88vw);margin-top:14px}
+  }
+  @media (max-height:680px){
+    .hero{top:max(12px,env(safe-area-inset-top))}
+    .ui{top:58%}
+    #track{margin-top:12px}
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="fx"></canvas>
+
+<header class="hero" aria-label="Happy New Year 2027">
+  <div class="hero-kicker">HAPPY NEW YEAR</div>
+  <div class="hero-year">2027</div>
+</header>
+
+<div class="ui">
+  <div class="cap" id="cap"></div>
+  <div id="track" role="slider" tabindex="0" aria-label="Celebration Timeline" aria-valuemin="0" aria-valuemax="9">
+    <div id="ticks"></div>
+    <div class="ends"><span id="e0">2026 Eve</span><span id="e1">Infinite 2027</span></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STAGES = [
+    {t: 'Assalamualaikum and Namaskara🙏', b: 'Starlight Eve', c: 'May this new year opens door to new opportunities.....😇'},
+    {t: '', b: 'First Spark', c: 'Peace to mind and turn your efforts into Success.....💯'},
+    {t: '', b: 'Amber Horizon', c: 'Always Shine....🌟'},
+    {t: '', b: 'Golden Dawn', c: 'Hope 2027 to be turn out to be your best.....⚡'},
+    {t: '', b: 'Radiant Core', c: 'May Every step you take expands your universe.....🤌'},
+    {t: '', b: 'Cosmic Current', c: 'Move with the confidence, grace, Kindness and steady through every change in you......🫯'},
+    {t: '', b: 'Rose & Gold', c: 'Cheers to a fresh start and endless possibilities..... 💫'},
+    {t: '', b: 'Supernova Joy', c: 'Once again Happy New year.....✨'},
+    {t: '', b: 'Aurora Veil', c: 'At last my favourite quote Always Keep Growing..... Keep Flowing.....📈'},
+    {t: 'Endless 2027', b: 'Silver Starlight', c: 'Chaloo Bye TC 😊'}
+  ];
+
+  // Vibrant, celebratory linear palettes tone-mapped in the WebGL shader
+  const LOOK = [
+    {c0: [.06,.02,.14],  c1: [.68,.16,.52], c2: [2.2,1.05,.65], glow: [.95,.35,.72], gI: .42, freq: 2.6, warp: 1.9, cells: 0,  gas: 1,  shell: 0,  boil: 1},
+    {c0: [.04,.01,.005], c1: [.78,.12,.02], c2: [3.4,1.45,.25], glow: [1.5,.32,.08], gI: .55, freq: 3.1, warp: 1.2, cells: 1,  gas: 0,  shell: 0,  boil: .8},
+    {c0: [.58,.1,.01],   c1: [1.95,.65,.06],c2: [3.8,2.4,.75],  glow: [1.8,.7,.14],  gI: 1.05,freq: 4.5, warp: 1.6, cells: .28,gas: 0,  shell: 0,  boil: 1.45},
+    {c0: [1.05,.38,.03], c1: [2.6,1.35,.22],c2: [4.2,3.4,1.65], glow: [2.1,.95,.24], gI: 1.25,freq: 3.4, warp: 1.1, cells: 0,  gas: 0,  shell: 0,  boil: 1.15},
+    {c0: [1.5,.82,.26],  c1: [3.2,2.35,.95],c2: [5.0,4.6,3.7],  glow: [2.2,1.45,.62],gI: 1.35,freq: 3.8, warp: 1.1, cells: 0,  gas: 0,  shell: 0,  boil: 1.3},
+    {c0: [.55,.18,.04],  c1: [1.9,.75,.14], c2: [3.4,2.0,.62],  glow: [1.8,.65,.18], gI: 1.05,freq: 3.0, warp: 1.6, cells: .15,gas: 0,  shell: 0,  boil: 1.2},
+    {c0: [.28,.02,.04],  c1: [1.45,.22,.16],c2: [3.4,1.35,.45], glow: [1.9,.32,.22], gI: 1.0, freq: 2.1, warp: 2.1, cells: .32,gas: 0,  shell: 0,  boil: 1.4},
+    {c0: [1.7,.9,.35],   c1: [4.2,3.2,1.55],c2: [8.0,7.1,5.6],  glow: [2.5,1.75,.9], gI: 1.75,freq: 3.2, warp: 2.0, cells: 0,  gas: 0,  shell: 0,  boil: 2.8},
+    {c0: [.03,.12,.16],  c1: [.14,.82,.85], c2: [2.1,.68,.28],  glow: [.4,.85,.95],  gI: .55, freq: 3.4, warp: 1.5, cells: 0,  gas: .75,shell: 1,  boil: .95},
+    {c0: [.85,1.05,1.55],c1: [1.85,2.25,3.2],c2:[3.8,4.4,5.6],  glow: [.95,1.35,2.3],gI: 1.1, freq: 2.6, warp: .8,  cells: 0,  gas: 0,  shell: 0,  boil: .6}
+  ];
+  const LAST = STAGES.length - 1, PER = 4, N = LAST * PER + 1, START = 3;
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('gl'), fxCanvas = $('fx'), track = $('track');
+  const gl = canvas.getContext('webgl', {antialias: false, alpha: false}) || canvas.getContext('experimental-webgl', {antialias: false, alpha: false});
+  const fx = fxCanvas.getContext('2d');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+  precision highp float;
+  #else
+  precision mediump float;
+  #endif
+  uniform vec2 res;
+  uniform float sc, rad, cy, fade, t, evo, rot, blur, starX, freq, warp, cells, gas, shell, gI, flick;
+  uniform vec3 c0, c1, c2, glow;
+  float h(vec3 p){ p = fract(p*.3183099 + .1); p *= 17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+  float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f);
+    return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x), mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x), f.y),
+               mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x), mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x), f.y), f.z); }
+  float fbm(vec3 p){ float a=.5, s=0.; for(int i=0;i<5;i++){ s+=a*n3(p); p=p*2.03+vec3(1.7,9.2,3.1); a*=.5; } return s; }
+  vec3 stars(vec2 uv){
+    vec2 q = (uv + vec2(starX, 0.))*36., id = floor(q), f = fract(q)-.5;
+    float r = fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453);
+    vec2 o = vec2(fract(r*17.3),fract(r*91.7))-.5;
+    float tw = .52+.48*sin(t*(.9+r*2.2)+r*40.);
+    vec2 g = f-o*.7; g.x *= 1./(1.+blur*7.);
+    float s1 = smoothstep(.968,1.,r)*smoothstep(.062,.0,length(g))*tw*.72;
+    vec3 tint = mix(vec3(1.,.96,.88), vec3(1.,.82,.45), step(.5, fract(r*31.7)));
+    tint = mix(tint, vec3(.86,.92,1.), step(.78, fract(r*19.3)));
+    return tint * s1;
+  }
+  void main(){
+    vec2 uv = (gl_FragCoord.xy - .5*res)/res.y, p = (uv - vec2(0., cy))/sc;
+    float d = length(p), e = max(d-rad, 0.);
+    vec3 col = stars(uv);
+
+    // tight halo that ends completely a short way off the ball, the page stays pure black
+    vec2 dir = p/max(d,1e-4);
+    float rays = .72 + .56*fbm(vec3(dir*2.4, evo*.5));
+    float hal = exp(-e/(rad*.115))*smoothstep(rad*.65, rad*.12, e);
+    col += glow*gI*.76*hal*rays*flick;
+
+    // soft pool of light under the ball
+    float py = (p.y + rad + .065)/.0135, px = p.x/(rad*1.02);
+    float pool = max(0., 1.-px*px) * exp(-py*py);
+    col += glow*min(gI,1.)*.11*pool*pool;
+
+    if(d < rad + .02){
+      float k = min(d/rad, 1.);
+      vec3 nrm = vec3(p/rad, sqrt(max(1.-k*k, 0.)));
+      float cr = cos(rot), sr = sin(rot);
+      vec3 n = vec3(nrm.x*cr + nrm.z*sr, nrm.y, -nrm.x*sr + nrm.z*cr);
+      // spinning fast smears the surface along its axis of rotation
+      float sq = 1./(1.+blur*3.2);
+      vec3 q = vec3(n.x*sq, n.y, n.z*sq);
+      float w1 = fbm(q*freq + vec3(0.,0.,evo*.28)), w2 = fbm(q*freq*.9 + 7. - vec3(evo*.22,0.,0.));
+      float v = fbm(q*freq*1.7 + warp*2.2*vec3(w1, w2, w1-w2));
+      float vein = 1.-abs(2.*fbm(q*freq*1.5 + warp*1.3*vec3(w2, w1, 0.))-1.);
+      vein = pow(vein, 9.);
+      float s = smoothstep(.24,.76,v);
+      s = mix(s, clamp(vein*1.25 + s*.14,0.,1.), cells);
+      vec3 c = mix(c0, c1, smoothstep(.0,.55,s));
+      c = mix(c, c2, smoothstep(.5,1.,s));
+      float mu = nrm.z;
+      if(shell > .001){
+        vec3 sh = c0 + c1*smoothstep(.95,.3,k)*(.25+v*1.2);
+        float fil = smoothstep(.5,.82,k)*smoothstep(1.,.8,k)*pow(v+.32,3.)*3.2;
+        sh += c2*fil + vec3(3.5,4.,5.)*exp(-k*k/.012);
+        c = mix(c, sh, shell);
+      } else {
+        c *= mix(mix(.34, .8, gas), 1., pow(mu,.5));
+      }
+      c += glow*pow(1.-mu,2.6)*.46*min(gI,1.)*(1.-gas);
+      float edge = smoothstep(1., .985, k);
+      float soft = smoothstep(1., .58, k + (fbm(q*3.4 + evo*.1)-.5)*.62) * smoothstep(1., .9, k);
+      float a = mix(edge, soft, gas);
+      col = mix(col, c, a);
+    }
+    col = 1. - exp(-col*1.15);
+    gl_FragColor = vec4(pow(col, vec3(.4545))*fade, 1.);
+  }`;
+
+  function sh(type, src) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const al = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
+  const U = {};
+  for (const n of ['res', 'sc', 'rad', 'cy', 'fade', 't', 'evo', 'rot', 'blur', 'starX', 'freq', 'warp', 'cells', 'gas', 'shell', 'gI', 'flick', 'c0', 'c1', 'c2', 'glow']) U[n] = gl.getUniformLocation(pr, n);
+
+  // Celebratory particles & subtle background fireworks
+  const PALETTE = [
+    [255, 218, 125], // gold
+    [255, 240, 190], // champagne
+    [224, 234, 255], // silver
+    [255, 255, 255]  // pure white
+  ];
+  const dust = Array.from({length: reduced ? 24 : 58}, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: .6 + Math.random() * 1.7,
+    vy: .006 + Math.random() * .016,
+    vx: (Math.random() - .5) * .006,
+    phase: Math.random() * Math.PI * 2,
+    speed: 1.1 + Math.random() * 2.2,
+    col: PALETTE[Math.floor(Math.random() * PALETTE.length)]
+  }));
+  const bursts = [];
+  let nextBurst = 0.8;
+
+  function spawnBurst(cx, cy) {
+    if (reduced) return;
+    const baseCol = PALETTE[Math.floor(Math.random() * 3)];
+    const count = 22 + Math.floor(Math.random() * 14);
+    const pts = [];
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - .5) * .22;
+      const spd = 28 + Math.random() * 78;
+      pts.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: .9 + Math.random() * 1.4,
+        col: Math.random() < .25 ? [255, 255, 255] : baseCol
+      });
+    }
+    bursts.push({age: 0, life: 1.45 + Math.random() * .65, pts});
+  }
+
+  let fxDpr = 1;
+  function resize() {
+    const r = Math.min(devicePixelRatio || 1, 1.5);
+    fxDpr = r;
+    canvas.width = innerWidth * r; canvas.height = innerHeight * r;
+    fxCanvas.width = innerWidth * r; fxCanvas.height = innerHeight * r;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(U.res, canvas.width, canvas.height);
+    gl.uniform1f(U.sc, Math.min(1, innerWidth / innerHeight * 1.5));
+  }
+  addEventListener('resize', resize); resize();
+  gl.uniform1f(U.rad, .17); gl.uniform1f(U.cy, .13);
+
+  // ticks
+  $('ticks').innerHTML = '<i></i>'.repeat(N);
+  const ticks = [...$('ticks').children], tickH = new Float32Array(N).fill(.2);
+
+  // caption: the old line blurs out while the new one blurs in
+  const cap = $('cap');
+  let curLine = null;
+  function setCaption(i) {
+    const s = STAGES[i], l = document.createElement('div');
+    l.className = 'line off';
+    l.innerHTML = `${s.t ? `<h1>${s.t}</h1>` : ''}<p><b>${s.b}</b>${s.c}</p>`;
+    cap.appendChild(l); l.getBoundingClientRect(); l.classList.remove('off');
+    if (curLine) { const o = curLine; o.classList.add('off'); setTimeout(() => o.remove(), 240); }
+    curLine = l;
+    track.setAttribute('aria-valuenow', i); track.setAttribute('aria-valuetext', s.t || s.c);
+    $('e0').classList.toggle('on', i === 0); $('e1').classList.toggle('on', i === LAST);
+  }
+
+  // state
+  let x = START / LAST;
+  let stage = START, omega = 14;
+  let rot = 0, evo = 0, starX = 0, lastInput = -1e9, hover = -1, dragX = null, dragY = null, dragOnTrack = false;
+  const cur = JSON.parse(JSON.stringify(LOOK[START]));
+  setCaption(START);
+
+  function moveTo(nx, now) {
+    nx = Math.min(1, Math.max(0, nx));
+    omega += (nx - x) * 150;
+    x = nx; lastInput = now;
+  }
+  const px = e => { const r = track.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
+
+  addEventListener('wheel', e => {
+    e.preventDefault();
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    moveTo(x + d * (e.deltaMode === 1 ? .012 : .00075), performance.now());
+  }, {passive: false});
+  track.addEventListener('pointermove', e => { hover = Math.min(1, Math.max(0, px(e))); if (e.pointerType === 'mouse' && dragX === null) moveTo(hover, performance.now()); });
+  track.addEventListener('pointerleave', () => { hover = -1; });
+  addEventListener('pointerdown', e => {
+    dragX = e.clientX; dragY = e.clientY;
+    dragOnTrack = !!(e.target.closest && e.target.closest('#track'));
+    if (dragOnTrack) moveTo(px(e), performance.now());
+  });
+  addEventListener('pointermove', e => {
+    if (dragX === null) return;
+    const dx = e.clientX - dragX, dy = e.clientY - dragY;
+    dragX = e.clientX; dragY = e.clientY;
+    if (dragOnTrack) moveTo(px(e), performance.now());
+    else {
+      const delta = Math.abs(dy) > Math.abs(dx) ? -dy : dx;
+      moveTo(x + delta / Math.min(innerWidth, 900), performance.now());
+    }
+  });
+  addEventListener('pointerup', () => { dragX = null; dragY = null; dragOnTrack = false; });
+  addEventListener('pointercancel', () => { dragX = null; dragY = null; dragOnTrack = false; });
+  addEventListener('keydown', e => {
+    const i = Math.round(x * LAST);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') moveTo(Math.min(LAST, i + 1) / LAST, performance.now());
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') moveTo(Math.max(0, i - 1) / LAST, performance.now());
+  });
+
+  function drawAtmosphere(dt, time, omegaVal) {
+    const w = fxCanvas.width, h = fxCanvas.height;
+    fx.clearRect(0, 0, w, h);
+
+    // Subtle celebratory particles (gold, silver, white)
+    const driftX = -omegaVal * dt * .005;
+    for (const p of dust) {
+      if (!reduced) {
+        p.y -= p.vy * dt;
+        p.x += p.vx * dt + driftX;
+        if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+        if (p.x < -0.02) p.x += 1.04;
+        if (p.x > 1.02) p.x -= 1.04;
+      }
+      const tw = .32 + .68 * (.5 + .5 * Math.sin(time * p.speed + p.phase));
+      const pxX = p.x * w, pxY = p.y * h, rad = p.r * fxDpr;
+      const [r, g, b] = p.col;
+      fx.fillStyle = `rgba(${r},${g},${b},${(tw * .55).toFixed(3)})`;
+      fx.beginPath();
+      fx.arc(pxX, pxY, rad, 0, Math.PI * 2);
+      fx.fill();
+
+      // soft halo on brighter particles
+      if (p.r > 1.45) {
+        fx.fillStyle = `rgba(${r},${g},${b},${(tw * .12).toFixed(3)})`;
+        fx.beginPath();
+        fx.arc(pxX, pxY, rad * 3.2, 0, Math.PI * 2);
+        fx.fill();
+      }
+    }
+
+    // Subtle background firework bursts (placed cleanly in outer sky)
+    if (!reduced && time > nextBurst) {
+      nextBurst = time + 2.4 + Math.random() * 2.8;
+      const side = Math.random() < .5 ? (.1 + Math.random() * .24) : (.66 + Math.random() * .24);
+      spawnBurst(side * w, (.14 + Math.random() * .34) * h);
+    }
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.age += dt;
+      if (b.age >= b.life) { bursts.splice(i, 1); continue; }
+      const p = b.age / b.life;
+      const alpha = Math.sin(Math.min(1, p * 4) * Math.PI * .5) * Math.pow(1 - p, 1.5) * .68;
+      const drag = Math.exp(-dt * 2.1);
+      for (const pt of b.pts) {
+        pt.vx *= drag;
+        pt.vy = pt.vy * drag + 16 * dt;
+        pt.x += pt.vx * dt * fxDpr;
+        pt.y += pt.vy * dt * fxDpr;
+        const [r, g, bl] = pt.col;
+        fx.fillStyle = `rgba(${r},${g},${bl},${alpha.toFixed(3)})`;
+        fx.beginPath();
+        fx.arc(pt.x, pt.y, pt.r * fxDpr * (1 - p * .45), 0, Math.PI * 2);
+        fx.fill();
+      }
+    }
+  }
+
+  const t0 = performance.now();
+  let last = t0, nextAuto = t0 + 5000;
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const f = r => 1 - Math.exp(-dt * r), time = (now - t0) / 1000;
+
+    if (!reduced && now - lastInput > 5000 && now > nextAuto) {
+      const i = Math.round(x * LAST); nextAuto = now + 2600;
+      x = ((i + 1) % (LAST + 1)) / LAST; omega += 9;
+    }
+
+    const i = Math.round(x * LAST);
+    if (i !== stage) {
+      omega += omega >= 0 ? 7 : -7;
+      stage = i;
+      setCaption(i);
+      if (i === 3 || i === 7) {
+        const w = fxCanvas.width, h = fxCanvas.height;
+        spawnBurst((Math.random() < .5 ? .22 : .78) * w, (.2 + Math.random() * .22) * h);
+      }
+    }
+
+    const L = LOOK[stage], k = f(reduced ? 60 : 13);
+    for (const p of ['gI', 'freq', 'warp', 'cells', 'gas', 'shell', 'boil']) cur[p] += (L[p] - cur[p]) * k;
+    for (const p of ['c0', 'c1', 'c2', 'glow']) for (let j = 0; j < 3; j++) cur[p][j] += (L[p][j] - cur[p][j]) * k;
+
+    omega *= Math.exp(-dt * 3.6);
+    const spin = reduced ? 0 : .22 + omega, blur = Math.min(1.4, Math.abs(omega) * .1);
+    rot += spin * dt; evo += dt * cur.boil * (1 + Math.abs(omega) * .1); starX += omega * dt * .012;
+
+    for (const p of ['freq', 'warp', 'cells', 'gas', 'shell', 'gI']) gl.uniform1f(U[p], cur[p]);
+    for (const p of ['c0', 'c1', 'c2', 'glow']) gl.uniform3fv(U[p], cur[p]);
+    gl.uniform1f(U.t, time); gl.uniform1f(U.evo, evo); gl.uniform1f(U.rot, rot); gl.uniform1f(U.blur, blur); gl.uniform1f(U.starX, starX);
+    gl.uniform1f(U.flick, 1 + .1 * Math.sin(time * 2.1) + .06 * Math.sin(time * 5.3));
+    gl.uniform1f(U.fade, Math.min(1, (now - t0) / 500));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    drawAtmosphere(dt, time, omega);
+
+    const active = x * (N - 1), bellAt = (hover >= 0 ? hover : x) * (N - 1);
+    for (let j = 0; j < N; j++) {
+      const q = j - bellAt, bell = Math.exp(-q * q / 5.5), on = Math.exp(-Math.pow(j - active, 2) / .22);
+      const goal = Math.max((j % PER ? .17 : .28) + bell * .55, on);
+      tickH[j] += (goal - tickH[j]) * f(22);
+      ticks[j].style.transform = `scaleY(${tickH[j].toFixed(3)})`;
+      ticks[j].style.opacity = (.3 + bell * .35 + on * .6).toFixed(3);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
